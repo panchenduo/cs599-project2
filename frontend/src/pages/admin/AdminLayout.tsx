@@ -165,6 +165,10 @@ const breadcrumbMap: Record<string, string> = {
   users: "用户管理"
 };
 
+const PROFILE_AVATAR_URL = "/touxaing.jpg";
+const GITHUB_REPO_URL = "https://github.com/panchenduo/cs599-project/";
+const GITHUB_API_URL = "https://api.github.com/repos/panchenduo/cs599-project";
+
 export function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -195,7 +199,7 @@ export function AdminLayout() {
 
   useEffect(() => {
     let active = true;
-    fetch("https://api.github.com/repos/nageoffer/ragent")
+    fetch(GITHUB_API_URL)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active) return;
@@ -313,7 +317,7 @@ export function AdminLayout() {
     return items;
   }, [location.pathname, location.search]);
 
-  const avatarUrl = user?.avatar?.trim();
+  const avatarUrl = PROFILE_AVATAR_URL;
   const showAvatar = Boolean(avatarUrl);
   const roleLabel = user?.role === "admin" ? "管理员" : "成员";
   const starLabel = useMemo(() => {
@@ -689,7 +693,7 @@ export function AdminLayout() {
                 返回聊天
               </Button>
               <a
-                href="https://github.com/nageoffer/ragent"
+                href={GITHUB_REPO_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"

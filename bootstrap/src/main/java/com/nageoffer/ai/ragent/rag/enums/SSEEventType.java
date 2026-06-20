@@ -51,6 +51,11 @@ public enum SSEEventType {
     CANCEL("cancel"),
 
     /**
+     * 错误事件
+     */
+    ERROR("error"),
+
+    /**
      * 拒绝事件
      */
     REJECT("reject");

@@ -107,11 +107,12 @@ rag:
 
 ai:
   providers:
-    ollama:
-      url: http://localhost:11434
-      endpoints:
-        chat: /v1/chat/completions
-        embedding: /v1/embeddings
+    # Local Ollama provider is disabled because this project is using cloud models.
+    # ollama:
+    #   url: http://localhost:11434
+    #   endpoints:
+    #     chat: /v1/chat/completions
+    #     embedding: /v1/embeddings
     bailian:
       url: https://dashscope.aliyuncs.com
       api-key: ${BAILIAN_API_KEY:}
@@ -146,10 +147,11 @@ ai:
         provider: bailian
         model: qwen-plus-latest
         priority: 1
-      - id: qwen3-local
-        provider: ollama
-        model: qwen3:8b-fp16
-        priority: 2
+      # Local Ollama chat model is disabled.
+      # - id: qwen3-local
+      #   provider: ollama
+      #   model: qwen3:8b-fp16
+      #   priority: 2
       - id: qwen3-max
         provider: bailian
         model: qwen3-max
@@ -173,11 +175,12 @@ ai:
         model: Qwen/Qwen3-Embedding-8B
         dimension: ${rag.default.dimension}
         priority: 1
-      - id: qwen-emb-local
-        provider: ollama
-        model: qwen3-embedding:8b-fp16
-        dimension: ${rag.default.dimension}
-        priority: 2
+      # Local Ollama embedding model is disabled.
+      # - id: qwen-emb-local
+      #   provider: ollama
+      #   model: qwen3-embedding:8b-fp16
+      #   dimension: ${rag.default.dimension}
+      #   priority: 2
       - id: text-embedding-3-large
         provider: aihubmix
         model: text-embedding-3-large

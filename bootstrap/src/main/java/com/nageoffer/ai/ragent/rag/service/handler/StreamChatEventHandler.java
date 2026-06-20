@@ -32,6 +32,7 @@ import com.nageoffer.ai.ragent.rag.core.memory.ConversationMemoryService;
 import lombok.extern.slf4j.Slf4j;
 import com.nageoffer.ai.ragent.rag.service.ConversationGroupService;
 
+import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
@@ -180,7 +181,10 @@ public class StreamChatEventHandler implements StreamCallback {
             return;
         }
         taskManager.unregister(taskId);
-        sender.fail(t);
+        log.warn("Stream chat failed, taskId={}, conversationId={}", taskId, conversationId, t);
+        sender.sendEvent(SSEEventType.ERROR.value(), Map.of("error", resolveErrorMessage(t)));
+        sender.sendEvent(SSEEventType.DONE.value(), "[DONE]");
+        sender.complete();
     }
 
     private void sendChunked(String type, String content) {
@@ -206,6 +210,13 @@ public class StreamChatEventHandler implements StreamCallback {
 
     private Integer resolveThinkingDuration() {
         return thinkingDurationSeconds > 0 ? thinkingDurationSeconds : null;
+    }
+
+    private String resolveErrorMessage(Throwable throwable) {
+        if (throwable == null || StrUtil.isBlank(throwable.getMessage())) {
+            return "生成失败，请检查模型 API Key 和模型配置。";
+        }
+        return throwable.getMessage();
     }
 
     private String resolveTitleForEvent() {

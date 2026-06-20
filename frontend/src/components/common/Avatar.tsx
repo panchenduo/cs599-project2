@@ -25,7 +25,7 @@ export function Avatar({ name, src, className }: AvatarProps) {
       )}
     >
       {src ? (
-        <AvatarPrimitive.Image src={src} alt={name} className="h-full w-full rounded-full" />
+        <AvatarPrimitive.Image src={src} alt={name} className="h-full w-full rounded-full object-cover" />
       ) : null}
       <AvatarPrimitive.Fallback className="select-none">{fallback}</AvatarPrimitive.Fallback>
     </AvatarPrimitive.Root>
