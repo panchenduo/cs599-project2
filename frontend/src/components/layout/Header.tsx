@@ -1,11 +1,11 @@
 import * as React from "react";
-import { Github, Menu } from "lucide-react";
+import { Github, Menu, Settings } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/stores/authStore";
 import { useChatStore } from "@/stores/chatStore";
 
 const GITHUB_REPO_URL = "https://github.com/panchenduo/cs599-project/";
-const GITHUB_API_URL = "https://api.github.com/repos/panchenduo/cs599-project";
 
 interface HeaderProps {
   onToggleSidebar: () => void;
@@ -13,38 +13,11 @@ interface HeaderProps {
 
 export function Header({ onToggleSidebar }: HeaderProps) {
   const { currentSessionId, sessions } = useChatStore();
-  const [starCount, setStarCount] = React.useState<number | null>(null);
+  const { user } = useAuthStore();
   const currentSession = React.useMemo(
     () => sessions.find((session) => session.id === currentSessionId),
     [sessions, currentSessionId]
   );
-
-  React.useEffect(() => {
-    let active = true;
-    fetch(GITHUB_API_URL)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active) return;
-        const count = typeof data?.stargazers_count === "number" ? data.stargazers_count : null;
-        setStarCount(count);
-      })
-      .catch(() => {
-        if (active) {
-          setStarCount(null);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const starLabel = React.useMemo(() => {
-    if (starCount === null) return "--";
-    if (starCount < 1000) return String(starCount);
-    const rounded = Math.round((starCount / 1000) * 10) / 10;
-    const text = String(rounded).replace(/\.0$/, "");
-    return `${text}k`;
-  }, [starCount]);
 
   return (
     <header className="sticky top-0 z-20 bg-white">
@@ -68,15 +41,22 @@ export function Header({ onToggleSidebar }: HeaderProps) {
             href={GITHUB_REPO_URL}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-1.5 text-sm text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
             aria-label="打开 GitHub 仓库"
+            title="GitHub"
           >
             <Github className="h-4 w-4" />
-            <span className="font-medium">Star</span>
-            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
-              {starLabel}
-            </span>
           </a>
+          {user?.role === "admin" ? (
+            <Button
+              variant="outline"
+              className="hidden items-center gap-2 sm:inline-flex"
+              onClick={() => window.open("/admin", "_blank")}
+            >
+              <Settings className="h-4 w-4" />
+              管理后台
+            </Button>
+          ) : null}
         </div>
       </div>
     </header>

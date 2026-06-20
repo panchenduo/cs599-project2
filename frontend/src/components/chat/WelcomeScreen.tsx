@@ -154,8 +154,8 @@ export function WelcomeScreen() {
             RAG 智能问答
           </span>
           <h1 className="mt-4 font-display text-4xl leading-tight tracking-tight text-[#111827] sm:text-5xl md:text-6xl">
-            把问题变成
-            <span className="text-gradient">清晰答案</span>
+            不仅仅提供答案，更
+            <span className="text-gradient">终结难题</span>
           </h1>
           <p className="mt-4 text-base text-[#4B5563] sm:text-lg">
             结构化提问、知识检索与深度思考，一次对话给出可执行方案

@@ -246,7 +246,58 @@ public class IntentTreeFactory {
         sales.setChildren(List.of(dingTaskSales));
         roots.add(sales);
 
-        // ========== 4. 系统交互 / 助手说明 ==========
+        // ========== 4. 企业权限与员工信息 ==========
+        IntentNode enterpriseContext = IntentNode.builder()
+                .id("enterprise-context")
+                .name("企业权限与员工信息")
+                .level(DOMAIN)
+                .kind(IntentKind.MCP)
+                .description("企业文档问答中的权限校验、员工画像、组织关系、职级与审批上下文")
+                .examples(List.of(
+                        "我能看这个制度吗？",
+                        "我是P5，出差标准是多少？",
+                        "我的直属领导是谁？"
+                ))
+                .build();
+
+        IntentNode permissionCheck = IntentNode.builder()
+                .id("enterprise-permission-check")
+                .name("用户权限校验")
+                .level(CATEGORY)
+                .parentId(enterpriseContext.getId())
+                .mcpToolId("permission_check")
+                .kind(IntentKind.MCP)
+                .promptTemplate(MCP_SALES_DATA_PROMPT_TEMPLATE)
+                .paramPromptTemplate(MCP_SALES_DATA_PARAMETER_EXTRACT_PROMPT)
+                .description("校验用户是否有权限访问指定知识库、文档、分块或管理资源，适用于企业制度、薪酬、人事、财务等敏感文档问答")
+                .examples(List.of(
+                        "我能查看薪酬绩效制度吗？",
+                        "帮我检查 u_10086 是否能访问人事制度知识库",
+                        "这个用户是否有权限读取差旅报销制度？"
+                ))
+                .build();
+
+        IntentNode employeeProfile = IntentNode.builder()
+                .id("enterprise-employee-profile")
+                .name("员工档案查询")
+                .level(CATEGORY)
+                .parentId(enterpriseContext.getId())
+                .mcpToolId("employee_profile_query")
+                .kind(IntentKind.MCP)
+                .promptTemplate(MCP_SALES_DATA_PROMPT_TEMPLATE)
+                .paramPromptTemplate(MCP_SALES_DATA_PARAMETER_EXTRACT_PROMPT)
+                .description("查询员工部门、岗位、职级、直属领导、办公城市、角色与成本中心，用于结合RAG制度文档做个性化判断")
+                .examples(List.of(
+                        "查询 u_10086 的员工档案",
+                        "我的职级和部门是什么？",
+                        "我是哪个成本中心，直属领导是谁？"
+                ))
+                .build();
+
+        enterpriseContext.setChildren(List.of(permissionCheck, employeeProfile));
+        roots.add(enterpriseContext);
+
+        // ========== 5. 系统交互 / 助手说明 ==========
         IntentNode sys = IntentNode.builder()
                 .id("sys")
                 .name("系统交互")
