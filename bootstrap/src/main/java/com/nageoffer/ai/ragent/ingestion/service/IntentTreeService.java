@@ -66,9 +66,4 @@ public interface IntentTreeService extends IService<IntentNodeDO> {
      * 从 IntentTreeFactory 初始化全量 Tree 到数据库
      */
     int initFromFactory();
-
-    /**
-     * Sync missing enterprise MCP nodes from the default intent tree.
-     */
-    int syncEnterpriseMcpNodes();
 }

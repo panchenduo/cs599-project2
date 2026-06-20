@@ -51,7 +51,6 @@ import {
   createIntentNode,
   deleteIntentNode,
   getIntentTree,
-  syncEnterpriseMcpNodes,
   updateIntentNode
 } from "@/services/intentTreeService";
 
@@ -172,7 +171,6 @@ export function IntentTreePage() {
   const [editingNode, setEditingNode] = useState<IntentNodeTree | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<IntentNodeTree | null>(null);
   const [knowledgeBases, setKnowledgeBases] = useState<KnowledgeBase[]>([]);
-  const [syncingEnterpriseNodes, setSyncingEnterpriseNodes] = useState(false);
   const focusIntentCode = searchParams.get("intentCode")?.trim() || null;
 
   const selectedNode = useMemo(() => findNodeByCode(tree, selectedCode), [tree, selectedCode]);
@@ -223,20 +221,6 @@ export function IntentTreePage() {
 
   const handleRefresh = () => {
     loadTree();
-  };
-
-  const handleSyncEnterpriseNodes = async () => {
-    setSyncingEnterpriseNodes(true);
-    try {
-      const createdCount = await syncEnterpriseMcpNodes();
-      toast.success(createdCount > 0 ? `已同步 ${createdCount} 个企业 MCP 节点` : "企业 MCP 节点已是最新");
-      await loadTree();
-    } catch (error) {
-      toast.error(getErrorMessage(error, "同步企业 MCP 节点失败"));
-      console.error(error);
-    } finally {
-      setSyncingEnterpriseNodes(false);
-    }
   };
 
   const openCreateDialog = (parent?: IntentNodeTree | null) => {
@@ -338,10 +322,6 @@ export function IntentTreePage() {
             <Button variant="outline" onClick={handleRefresh}>
               <RefreshCw className="mr-2 h-4 w-4" />
               刷新
-            </Button>
-            <Button variant="outline" onClick={handleSyncEnterpriseNodes} disabled={syncingEnterpriseNodes}>
-              <RefreshCw className={cn("mr-2 h-4 w-4", syncingEnterpriseNodes && "animate-spin")} />
-              同步企业MCP节点
             </Button>
             <Button className="admin-primary-gradient" onClick={() => openCreateDialog(null)}>
               <Plus className="mr-2 h-4 w-4" />

@@ -63,10 +63,6 @@ export async function createIntentNode(payload: IntentNodeCreatePayload) {
   return api.post<string, string>("/intent-tree", payload);
 }
 
-export async function syncEnterpriseMcpNodes() {
-  return api.post<number, number>("/intent-tree/sync-enterprise-mcp");
-}
-
 export async function updateIntentNode(id: number | string, payload: IntentNodeUpdatePayload) {
   await api.put(`/intent-tree/${id}`, payload);
 }
