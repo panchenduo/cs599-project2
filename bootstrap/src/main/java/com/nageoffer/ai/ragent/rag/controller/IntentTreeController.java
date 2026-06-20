@@ -62,6 +62,14 @@ public class IntentTreeController {
     }
 
     /**
+     * Sync missing enterprise MCP nodes into the database.
+     */
+    @PostMapping("/intent-tree/sync-enterprise-mcp")
+    public Result<Integer> syncEnterpriseMcpNodes() {
+        return Results.success(intentTreeService.syncEnterpriseMcpNodes());
+    }
+
+    /**
      * 更新意图节点
      */
     @PutMapping("/intent-tree/{id}")

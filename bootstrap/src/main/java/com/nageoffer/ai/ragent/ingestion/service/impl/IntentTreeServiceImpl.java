@@ -318,28 +318,50 @@ public class IntentTreeServiceImpl extends ServiceImpl<IntentNodeMapper, IntentN
                 continue;
             }
 
-            IntentNodeCreateRequest nodeCreateRequest = IntentNodeCreateRequest.builder()
-                    .kbId(node.getKbId())
-                    .intentCode(node.getId())
-                    .name(node.getName())
-                    .level(mapLevel(node.getLevel()))
-                    .parentCode(node.getParentId())
-                    .description(node.getDescription())
-                    .examples(node.getExamples())
-                    .topK(normalizeTopK(node.getTopK()))
-                    .kind(mapKind(node.getKind()))
-                    .mcpToolId(node.getMcpToolId())
-                    .sortOrder(sort++)
-                    .enabled(1)
-                    .promptTemplate(node.getPromptTemplate())
-                    .promptSnippet(node.getPromptSnippet())
-                    .paramPromptTemplate(node.getParamPromptTemplate())
-                    .build();
-            createNode(nodeCreateRequest);
+            createNode(toCreateRequest(node, sort++));
             created++;
         }
 
         return created;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int syncEnterpriseMcpNodes() {
+        List<IntentNode> enterpriseNodes = flatten(IntentTreeFactory.buildIntentTree()).stream()
+                .filter(node -> StrUtil.startWith(node.getId(), "enterprise-"))
+                .collect(Collectors.toList());
+
+        int sort = 1000;
+        int created = 0;
+        for (IntentNode node : enterpriseNodes) {
+            if (existsByIntentCode(node.getId())) {
+                continue;
+            }
+            createNode(toCreateRequest(node, sort++));
+            created++;
+        }
+        return created;
+    }
+
+    private IntentNodeCreateRequest toCreateRequest(IntentNode node, int sortOrder) {
+        return IntentNodeCreateRequest.builder()
+                .kbId(node.getKbId())
+                .intentCode(node.getId())
+                .name(node.getName())
+                .level(mapLevel(node.getLevel()))
+                .parentCode(node.getParentId())
+                .description(node.getDescription())
+                .examples(node.getExamples())
+                .topK(normalizeTopK(node.getTopK()))
+                .kind(mapKind(node.getKind()))
+                .mcpToolId(node.getMcpToolId())
+                .sortOrder(sortOrder)
+                .enabled(1)
+                .promptTemplate(node.getPromptTemplate())
+                .promptSnippet(node.getPromptSnippet())
+                .paramPromptTemplate(node.getParamPromptTemplate())
+                .build();
     }
 
     /**
