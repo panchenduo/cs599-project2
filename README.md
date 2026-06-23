@@ -1,95 +1,58 @@
-# Ragent AI - Agentic RAG 增强问答系统
+# KnowPilot
 
-## 项目简介
+KnowPilot 是一个面向企业知识库场景的 Agentic RAG 问答平台。它围绕文档解析、知识库管理、向量检索、意图识别、MCP 工具调用、模型路由和链路追踪构建完整问答闭环，帮助团队把分散文档转化为可检索、可引用、可观测的智能知识服务。
 
-Ragent AI 是一个面向企业知识库场景的 Agentic RAG 增强问答系统，用文档解析、向量检索、意图识别、MCP 工具调用和大模型生成能力，解决企业内部知识分散、检索低效、问答缺少依据和链路不可观测的问题。
+## 功能亮点
 
-## 方向
-
-方向一：Agentic AI 原生开发
-
-选题：RAG 增强问答系统
-
-本项目从 AI Agent 原生能力出发设计问答闭环，而不是只做普通文档搜索。系统会先读取会话记忆并改写问题，再识别用户意图、按知识库或 MCP 工具分流，最后基于检索证据和工具结果生成可追踪的流式回答。
+- 知识库管理：支持知识库、文档、分块、数据集和处理状态管理。
+- 文档摄取流水线：覆盖 Fetcher、Parser、Chunker、Enhancer、Enricher、Indexer 等处理阶段。
+- Agentic RAG：包含问题改写、意图识别、多通道检索、Rerank、Prompt 组装和 SSE 流式回答。
+- 多模型接入：封装 Chat、Embedding、Rerank、模型路由、健康状态与故障切换能力。
+- MCP 工具调用：提供 MCP 示例服务，可将业务工具结果纳入回答上下文。
+- 会话记忆：保存历史消息，支持上下文续问和摘要压缩。
+- 链路追踪：记录检索、工具调用、模型调用、耗时和回答生成过程。
+- 管理控制台：提供知识库、模型、数据集、系统配置、Trace 查看等前端页面。
 
 ## 技术栈
 
-- AI IDE: Trae CN / Codex 辅助开发
-- 后端: Java 17, Spring Boot 3, Maven 多模块, MyBatis-Plus, Sa-Token
-- 前端: React 18, TypeScript, Vite, Tailwind CSS, Zustand, Axios
-- LLM: 通义千问/百炼 API, SiliconFlow API, AIHubMix OpenAI-compatible API
-- RAG: Query Rewrite, Intent Classification, Embedding, Vector Search, Rerank, Prompt Template, SSE 流式回答
-- Agentic 能力: MCP 协议, Function Calling 风格工具调用, 多步骤推理链路, 会话记忆, Trace 可观测性
-- 基础设施: PostgreSQL + pgvector, Milvus, Redis, RocketMQ, Docker Compose
-- 文档解析: Apache Tika, Markdown/Text/PDF/DOC/DOCX 解析
+- 后端：Java 17、Spring Boot 3、Maven 多模块、MyBatis-Plus、Sa-Token
+- AI/RAG：Embedding、Vector Search、Rerank、Prompt Template、SSE、MCP
+- 存储与中间件：PostgreSQL、pgvector、Milvus、Redis、RocketMQ
+- 文档解析：Apache Tika，支持 Markdown、Text、PDF、DOC、DOCX 等格式
+- 前端：React 18、TypeScript、Vite、Tailwind CSS、Zustand、Axios
+- 部署辅助：Docker Compose、Maven Wrapper、npm
 
-## 目录结构
-
-课程要求中的 `src/` 对应本仓库的源代码模块。当前项目采用 Maven 多模块工程，为保持现有构建和运行方式稳定，源码暂按模块放在仓库根目录：
+## 仓库结构
 
 ```text
 .
-├── bootstrap/       # 后端启动模块，包含 RAG、知识库、文档摄取、后台管理、用户认证等业务代码
-├── framework/       # 通用基础能力，包括响应模型、异常处理、上下文、缓存、Trace、MQ 等
-├── infra-ai/        # AI 基础设施，封装 Chat、Embedding、Rerank、模型路由与健康状态
-├── mcp-server/      # MCP 工具服务示例，提供销售、工单、权限、员工信息、天气等工具
-├── frontend/        # React 前端，包含问答页面、知识库管理、模型管理、Trace 查看等页面
-├── resources/       # 数据库脚本、Docker Compose、示例知识库文档、课程要求 PDF
-├── docs/            # 项目文档、架构说明、课程报告
-├── assets/          # README、报告和文档使用的截图与架构图
+├── bootstrap/       # 后端启动模块，包含 RAG、知识库、文档摄取、认证和后台接口
+├── framework/       # 通用基础能力，包括响应模型、异常处理、缓存、Trace、MQ 等
+├── infra-ai/        # AI 基础设施，封装模型调用、Embedding、Rerank 和模型路由
+├── mcp-server/      # MCP 示例服务，提供销售、工单、权限、员工、天气等工具
+├── frontend/        # React 管理控制台与问答页面
+├── resources/       # 数据库脚本、Docker Compose、示例知识库文档和格式模板
+├── docs/            # 架构说明、快速开始、检索设计和版本说明
+├── assets/          # README 与文档使用的截图和架构图
 ├── scripts/         # 辅助脚本
-├── pom.xml          # Maven 父工程
-└── README.md        # 项目入口说明
+└── pom.xml          # Maven 父工程
 ```
 
-如果最终提交时老师严格要求顶层必须存在 `src/` 目录，可以在截止前做一次结构迁移：将 `bootstrap/`、`framework/`、`infra-ai/`、`mcp-server/`、`frontend/` 移入 `src/`，并同步修改根 `pom.xml` 的 `<modules>`、启动命令和文档路径。当前初版先保留可运行结构。
+## 环境准备
 
-## 核心功能
-
-- 知识库管理：创建知识库、维护文档、查看分块和处理状态。
-- 文档摄取流水线：Fetcher、Parser、Chunker、Enhancer、Enricher、Indexer 节点化处理。
-- RAG 问答：问题改写、意图识别、多通道检索、重排序、Prompt 组装和流式回答。
-- 会话记忆：保存历史消息，支持摘要与上下文压缩。
-- MCP 工具调用：按意图调用外部工具，并把工具结果纳入回答上下文。
-- 可观测性：记录 RAG Trace，便于查看意图、检索、工具、模型调用和耗时。
-- 管理后台：提供知识库、模型、数据集、链路追踪、系统配置等页面。
-
-## 环境搭建
-
-### 1. 依赖安装
-
-需要提前安装：
+请先安装或准备以下环境：
 
 - JDK 17
-- Maven 3.8+
+- Maven 3.8+，也可以使用仓库内的 `mvnw`
 - Node.js 18+
 - PostgreSQL 15+，建议启用 pgvector
 - Redis
-- Milvus，可使用 `resources/docker/` 下的 Docker Compose
-- RocketMQ，可使用 `resources/docker/` 下的 Docker Compose
+- Milvus
+- RocketMQ
 
-后端依赖安装：
+Milvus 和 RocketMQ 可参考 `resources/docker/` 下的 Docker Compose 文件启动。
 
-```bash
-mvn clean install
-```
-
-前端依赖安装：
-
-```bash
-cd frontend
-npm install
-```
-
-### 2. 环境变量配置
-
-不要在代码中硬编码 API Key。模型 Key 通过环境变量注入：
-
-```bash
-BAILIAN_API_KEY=your_key
-SILICONFLOW_API_KEY=your_key
-AIHUBMIX_API_KEY=your_key
-```
+## 配置说明
 
 主要后端配置位于：
 
@@ -104,52 +67,83 @@ resources/database/schema_pg.sql
 resources/database/init_data_pg.sql
 ```
 
-### 3. 启动步骤
-
-启动后端主服务：
+模型 API Key 建议通过环境变量注入，不要写入仓库：
 
 ```bash
-mvn -pl bootstrap spring-boot:run
+BAILIAN_API_KEY=your_key
+SILICONFLOW_API_KEY=your_key
+AIHUBMIX_API_KEY=your_key
+```
+
+根据本地环境检查并调整数据库、Redis、Milvus、RocketMQ、模型服务等连接配置。
+
+## 启动后端
+
+安装后端依赖并编译：
+
+```bash
+./mvnw clean install
+```
+
+Windows 环境可使用：
+
+```bash
+mvnw.cmd clean install
+```
+
+启动主服务：
+
+```bash
+./mvnw -pl bootstrap spring-boot:run
 ```
 
 启动 MCP 示例服务：
 
 ```bash
-mvn -pl mcp-server spring-boot:run
+./mvnw -pl mcp-server spring-boot:run
 ```
 
-启动前端：
-
-```bash
-cd frontend
-npm run dev
-```
-
-默认后端接口：
+默认后端接口地址：
 
 ```text
 http://localhost:9090/api/ragent
 ```
 
-默认 MCP 服务：
+默认 MCP 服务地址：
 
 ```text
 http://localhost:9099
 ```
 
-## 项目状态
+## 启动前端
 
-- [x] Proposal: 已确定方向一 Agentic AI 原生开发，选题为 RAG 增强问答系统
-- [x] MVP: 已具备知识库、文档摄取、RAG 问答、模型路由、Trace 和前端管理页面
-- [ ] Final: 需补充最终报告中的学号姓名、Demo 截图、评估数据和最终演示说明
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+构建生产包：
+
+```bash
+npm run build
+```
 
 ## 文档
 
-- 课程报告初版：`docs/CS599_大作业报告.pdf`
-- 架构说明初版：`docs/architecture.md`
-- 原始架构材料：`docs/ragent-architecture.md`
-- 快速启动：`docs/quick-start.md`
+- 快速开始：`docs/quick-start.md`
+- 架构说明：`docs/architecture.md`
+- RAG 架构材料：`docs/ragent-architecture.md`
+- 多通道检索设计：`docs/multi-channel-retrieval.md`
+- 版本说明：`docs/releases/README.md`
 
-## 学术纪律与引用说明
+## 开发建议
 
-本项目为课程学习和个人工程实践项目。项目使用了 Spring Boot、React、Vite、MyBatis-Plus、Apache Tika、Milvus SDK、MCP Java SDK 等开源框架或库，相关依赖以 `pom.xml` 和 `frontend/package.json` 为准。所有模型 API Key 必须通过环境变量或本地配置注入，不得提交到仓库。
+- 后端模块改动后优先运行 `./mvnw clean test` 或至少编译相关模块。
+- 前端改动后运行 `npm run lint` 和 `npm run build`。
+- 不要提交本地 `.env`、模型密钥、数据库密码或个人 IDE 临时配置。
+- 新增模型、检索通道或 MCP 工具时，建议同步补充 Trace 字段和文档说明。
+
+## License
+
+本项目使用仓库根目录中的 `LICENSE` 文件约定授权方式。
